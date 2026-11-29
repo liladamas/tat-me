@@ -2,12 +2,11 @@ import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { cacheLife } from "next/cache";
 
-async function getBookings() {
-  'use cache: private';
-  cacheLife({ stale: 60 }); // Cache for 60 seconds to avoid repeated DB hits
+// CRITICAL: Allows this route to block on cookies() and DB calls
+export const instant = false;
 
+async function BookingsTable() {
   const cookieStore = await cookies();
   const session = cookieStore.get("admin_session");
 
@@ -15,13 +14,9 @@ async function getBookings() {
     redirect("/admin/login");
   }
 
-  return prisma.booking.findMany({
+  const bookings = await prisma.booking.findMany({
     orderBy: { createdAt: "desc" },
   });
-}
-
-async function BookingsTable() {
-  const bookings = await getBookings();
 
   return (
     <div className="bg-gray-50 dark:bg-brand-charcoal border border-gray-200 dark:border-brand-gray/20 rounded-sm overflow-x-auto shadow-lg">
@@ -75,7 +70,6 @@ export default function AdminBookings() {
   return (
     <div className="min-h-screen bg-brand-white dark:bg-brand-black p-8 transition-colors duration-300">
       <div className="max-w-7xl mx-auto">
-        
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div className="flex items-center gap-6">
             <h1 className="text-3xl font-serif font-bold text-brand-black dark:text-brand-white">Admin Dashboard</h1>

@@ -93,6 +93,7 @@ model CustomRequest {
 model SiteSetting {
   id          String   @id @default("main")
   videoUrl    String?
+  videoPrice  Decimal? @db.Decimal(10, 2) // <--- ADD THIS LINE
   reviewsJson Json?
   updatedAt   DateTime @updatedAt
 }

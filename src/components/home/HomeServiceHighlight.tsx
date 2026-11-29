@@ -6,22 +6,18 @@ import Link from "next/link";
 
 export default function HomeServiceHighlight() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoPrice, setVideoPrice] = useState<number>(150);
   const [reviews, setReviews] = useState<any[]>([]);
 
   useEffect(() => {
-    // We add a catch block so if the database is asleep, the site doesn't crash
     fetch("/api/admin/content")
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch");
-        return res.json();
-      })
+      .then((res) => res.json())
       .then((data) => {
         if (data.videoUrl) setVideoUrl(data.videoUrl);
+        if (data.videoPrice) setVideoPrice(Number(data.videoPrice));
         if (data.reviewsJson) setReviews(data.reviewsJson);
       })
-      .catch((err) => {
-        console.log("Using default content because database is waking up:", err.message);
-      });
+      .catch(() => {});
   }, []);
 
   return (
@@ -31,7 +27,6 @@ export default function HomeServiceHighlight() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           
-          {/* LEFT SIDE: Video */}
           <div className="flex flex-col gap-6">
             <div className="relative w-full rounded-sm overflow-hidden border border-gray-200 dark:border-brand-burgundy/30 shadow-2xl">
               {videoUrl ? (
@@ -44,9 +39,16 @@ export default function HomeServiceHighlight() {
                 </div>
               )}
             </div>
+
+            {/* DYNAMIC BOOKING BUTTON */}
+            <Link 
+              href={`/book/home?tattoo=video-featured&price=${videoPrice}`}
+              className="block w-full bg-brand-burgundy text-brand-white text-center py-4 rounded-sm font-bold uppercase tracking-wider text-sm hover:bg-brand-burgundy/80 transition-colors shadow-lg"
+            >
+              Book This Design (From ${videoPrice})
+            </Link>
           </div>
 
-          {/* RIGHT SIDE: Copy & Reviews */}
           <div className="pt-2 lg:mt-10">
             <span className="text-brand-burgundy font-semibold tracking-widest uppercase text-sm mb-2 block">Exclusive Service</span>
             <h2 className="text-4xl md:text-5xl font-serif font-bold text-brand-black dark:text-brand-white mb-6">

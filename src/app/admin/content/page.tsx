@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { UploadButton } from "@uploadthing/react";
 import type { OurFileRouter } from "@/app/api/uploadthing/core";
-import { unstable_noStore as noStore } from "next/cache";
 
 export default function AdminContent() {
   const [videoUrl, setVideoUrl] = useState("");
+  const [videoPrice, setVideoPrice] = useState("");
   const [reviews, setReviews] = useState("");
   const [pendingReviews, setPendingReviews] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -20,6 +20,7 @@ export default function AdminContent() {
       fetch("/api/reviews/pending").then((res) => res.json())
     ]).then(([contentData, pendingData]) => {
       if (contentData.videoUrl) setVideoUrl(contentData.videoUrl);
+      if (contentData.videoPrice) setVideoPrice(contentData.videoPrice.toString());
       if (contentData.reviewsJson) setReviews(JSON.stringify(contentData.reviewsJson, null, 2));
       if (Array.isArray(pendingData)) setPendingReviews(pendingData);
       setIsLoading(false);
@@ -34,6 +35,7 @@ export default function AdminContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           videoUrl,
+          videoPrice: videoPrice ? Number(videoPrice) : null,
           reviewsJson: JSON.parse(reviews || "[]"),
         }),
       });
@@ -56,6 +58,7 @@ export default function AdminContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           videoUrl,
+          videoPrice: videoPrice ? Number(videoPrice) : null,
           reviewsJson: updatedReviews,
         }),
       });
@@ -94,8 +97,6 @@ export default function AdminContent() {
           
           <div>
             <label className="block text-sm font-bold text-brand-black dark:text-brand-white mb-2">Homepage Video</label>
-            <p className="text-xs text-gray-500 mb-4">Upload a video directly from your device.</p>
-            
             {videoUrl ? (
               <div className="mb-4 p-4 bg-green-500/10 border border-green-500/30 rounded-sm">
                 <p className="text-green-600 dark:text-green-500 text-sm font-bold">Video uploaded successfully!</p>
@@ -124,6 +125,17 @@ export default function AdminContent() {
           </div>
 
           <div>
+            <label className="block text-sm font-bold text-brand-black dark:text-brand-white mb-2">Featured Video Price (USD)</label>
+            <input 
+              type="number" 
+              className="w-full bg-white dark:bg-brand-black border border-gray-300 dark:border-brand-gray/30 rounded-sm px-4 py-3 text-brand-black dark:text-brand-white"
+              value={videoPrice}
+              onChange={(e) => setVideoPrice(e.target.value)}
+              placeholder="e.g. 150"
+            />
+          </div>
+
+          <div>
             <label className="block text-sm font-bold text-brand-black dark:text-brand-white mb-2">Active Reviews (JSON)</label>
             <textarea 
               rows={10}
@@ -142,7 +154,6 @@ export default function AdminContent() {
           </button>
         </div>
 
-        {/* Pending Reviews Section */}
         <div className="mt-12 bg-gray-50 dark:bg-brand-charcoal p-8 rounded-sm border border-gray-200 dark:border-brand-black">
           <h2 className="text-2xl font-serif font-bold text-brand-black dark:text-brand-white mb-6">Pending Customer Reviews</h2>
           {pendingReviews.length === 0 ? (

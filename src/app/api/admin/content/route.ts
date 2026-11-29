@@ -7,12 +7,12 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const { videoUrl, reviewsJson } = await req.json();
+  const { videoUrl, videoPrice, reviewsJson } = await req.json();
 
   await prisma.siteSetting.upsert({
     where: { id: "main" },
-    update: { videoUrl, reviewsJson },
-    create: { id: "main", videoUrl, reviewsJson },
+    update: { videoUrl, videoPrice, reviewsJson },
+    create: { id: "main", videoUrl, videoPrice, reviewsJson },
   });
 
   return NextResponse.json({ success: true });

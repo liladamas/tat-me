@@ -20,11 +20,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" style={{ colorScheme: "dark" }} suppressHydrationWarning>
-      <body className={`${inter.variable} ${playfair.variable} font-sans flex flex-col min-h-screen bg-brand-black text-brand-white transition-colors duration-300`}>
+      <body className={`${inter.variable} ${playfair.variable} font-sans flex flex-col min-h-screen bg-brand-black text-brand-white`}>
         <Navbar />
-        <main className="flex-grow">
-          {children}
-        </main>
+        <main className="flex-grow">{children}</main>
         <Footer />
         <WhatsAppFloat />
       </body>

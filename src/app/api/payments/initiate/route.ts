@@ -18,8 +18,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     }
 
-    // ❌ REMOVED: const amountInCents = Math.round(Number(booking.depositAmount) * 100);
-    // ✅ FIXED: Send the raw decimal amount
+    // ✅ Correct amount: do not multiply by 100, pass the decimal directly
     const amountToPay = Number(booking.depositAmount);
 
     const response = await fetch("https://api.1pay.cx/v1/payments", {
@@ -29,18 +28,20 @@ export async function POST(req: Request) {
         "Authorization": `Bearer ${process.env.ONEPAY_API_KEY}`,
       },
       body: JSON.stringify({
-        amount: amountToPay, // <--- Now it sends 150, not 15000
+        amount: amountToPay,
         currency: "USD",
         reference: booking.reference,
         return_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/callback?tx_ref=${booking.reference}`,
         description: `Tattoo Booking ${booking.reference}`,
+        // ✅ Key fix: enable direct card mode + pass email
+        direct: true,
+        email: booking.email,
       }),
     });
 
     const data = await response.json();
 
     if (response.ok) {
-      // 1pay.cx sometimes returns a relative URL like "/pay/xxx"
       let finalLink = data.checkoutUrl || data.url;
       
       if (finalLink && finalLink.startsWith("/")) {

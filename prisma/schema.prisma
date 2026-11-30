@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL") // <--- ADD THIS LINE
 }
 
 model Tattoo {
@@ -93,7 +94,7 @@ model CustomRequest {
 model SiteSetting {
   id          String   @id @default("main")
   videoUrl    String?
-  videoPrice  Decimal? @db.Decimal(10, 2) // <--- ADD THIS LINE
+  videoPrice  Decimal? @db.Decimal(10, 2)
   reviewsJson Json?
   updatedAt   DateTime @updatedAt
 }

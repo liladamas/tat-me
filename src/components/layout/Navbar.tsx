@@ -10,7 +10,7 @@ export default function Navbar() {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
 
-  // CRITICAL: Only render theme toggle after client mount
+  // This ensures the theme toggle only renders on the client
   useEffect(() => setMounted(true), []);
 
   const links = [
@@ -46,7 +46,7 @@ export default function Navbar() {
               </Link>
             ))}
             
-            {/* Theme Toggle - only render after mount */}
+            {/* Theme Toggle Button - Only renders after mount */}
             {mounted && (
               <button
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

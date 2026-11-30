@@ -34,6 +34,7 @@ function StudioBookingContent() {
     setIsSubmitting(true);
     
     try {
+      // 1. Save the booking to the database
       const res = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -53,15 +54,31 @@ function StudioBookingContent() {
       const data = await res.json();
 
       if (data.success) {
-        alert(`Booking saved to database! Reference: ${data.bookingReference}. Total Deposit: $${data.amountToPay}`);
-        // Next step: We will redirect to Flutterwave here!
+        // 2. Booking saved! Now, initiate the payment
+        const payRes = await fetch("/api/payments/initiate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            bookingReference: data.bookingReference 
+          }),
+        });
+
+        const payData = await payRes.json();
+
+        if (payRes.ok && payData.link) {
+          // 3. Redirect the user to the 1pay.cx checkout page
+          window.location.href = payData.link;
+        } else {
+          alert(`Payment setup failed: ${payData.error || "Unknown error"}`);
+          setIsSubmitting(false);
+        }
       } else {
         alert("Something went wrong saving your booking.");
+        setIsSubmitting(false);
       }
     } catch (error) {
       console.error(error);
       alert("Network error.");
-    } finally {
       setIsSubmitting(false);
     }
   };

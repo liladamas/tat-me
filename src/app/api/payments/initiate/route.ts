@@ -18,7 +18,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     }
 
-    const amountInCents = Math.round(Number(booking.depositAmount) * 100);
+    // ❌ REMOVED: const amountInCents = Math.round(Number(booking.depositAmount) * 100);
+    // ✅ FIXED: Send the raw decimal amount
+    const amountToPay = Number(booking.depositAmount);
 
     const response = await fetch("https://api.1pay.cx/v1/payments", {
       method: "POST",
@@ -27,7 +29,7 @@ export async function POST(req: Request) {
         "Authorization": `Bearer ${process.env.ONEPAY_API_KEY}`,
       },
       body: JSON.stringify({
-        amount: amountInCents,
+        amount: amountToPay, // <--- Now it sends 150, not 15000
         currency: "USD",
         reference: booking.reference,
         return_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/callback?tx_ref=${booking.reference}`,
